@@ -375,6 +375,14 @@ describe('morgan()', function () {
           .set('x-test', 'foo' + nel + 'bar')
           .expect(200, cb)
       })
+
+      it('should throw a descriptive error when the field argument is missing', function () {
+        var line = morgan.compile(':req')
+
+        assert.throws(function () {
+          line(morgan, { headers: { 'x-test': 'me' } }, {})
+        }, /req token: argument field is required/)
+      })
     })
 
     describe(':res', function () {
