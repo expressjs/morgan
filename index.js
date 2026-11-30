@@ -382,6 +382,10 @@ morgan.token('user-agent', function getUserAgentToken (req) {
  */
 
 morgan.token('req', function getRequestToken (req, res, field) {
+  if (field == null) {
+    throw new TypeError('req token: argument field is required (usage: :req[<header>])')
+  }
+
   // get header
   var header = req.headers[field.toLowerCase()]
 
