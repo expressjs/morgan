@@ -415,6 +415,23 @@ describe('morgan()', function () {
           .expect('X-Keys', 'foo, bar')
           .expect(200, cb)
       })
+
+      it('should throw a descriptive error when the field argument is missing', function () {
+        var line = morgan.compile(':res')
+        var res = {
+          headersSent: true,
+          getHeader: function (name) {
+            if (typeof name !== 'string') {
+              throw new TypeError('name must be a string')
+            }
+            return ''
+          }
+        }
+
+        assert.throws(function () {
+          line(morgan, {}, res)
+        }, /res token: argument field is required/)
+      })
     })
 
     describe(':remote-addr', function () {
