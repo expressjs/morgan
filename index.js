@@ -395,6 +395,10 @@ morgan.token('req', function getRequestToken (req, res, field) {
  */
 
 morgan.token('res', function getResponseHeader (req, res, field) {
+  if (field == null) {
+    throw new TypeError('res token: argument field is required (usage: :res[<header>])')
+  }
+
   if (!headersSent(res)) {
     return undefined
   }
