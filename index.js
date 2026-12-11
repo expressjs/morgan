@@ -443,7 +443,7 @@ function compile (format) {
   }
 
   var fmt = String(JSON.stringify(format))
-  var js = '  "use strict"\n  return ' + fmt.replace(/:([-\w]{2,})(?:\[([^\]]+)\])?/g, function (_, name, arg) {
+  var js = '  "use strict"\n  var tokenValue\n  return ' + fmt.replace(/:([-\w]{2,})(?:\[([^\]]+)\])?/g, function (_, name, arg) {
     var tokenArguments = 'req, res'
     var tokenFunction = 'tokens[' + String(JSON.stringify(name)) + ']'
 
@@ -451,7 +451,10 @@ function compile (format) {
       tokenArguments += ', ' + String(JSON.stringify(arg))
     }
 
-    return '" +\n    (' + tokenFunction + '(' + tokenArguments + ') || "-") + "'
+    // an unknown token or an empty value logs as "-", but 0 is a real value
+    return '" +\n    ((tokenValue = typeof ' + tokenFunction + ' === "function"\n' +
+      '      ? ' + tokenFunction + '(' + tokenArguments + ')\n' +
+      '      : undefined) === 0 || tokenValue ? tokenValue : "-") + "'
   })
 
   // eslint-disable-next-line no-new-func
