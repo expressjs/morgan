@@ -394,6 +394,27 @@ describe('morgan()', function () {
           .expect(200, cb)
       })
 
+      it('should display a zero header value', function (done) {
+        var cb = after(2, function (err, res, line) {
+          if (err) return done(err)
+          assert.strictEqual(line, '0')
+          done()
+        })
+
+        var stream = createLineStream(function (line) {
+          cb(null, null, line)
+        })
+
+        var server = createServer(':res[x-zero]', { stream: stream }, function (req, res, next) {
+          res.setHeader('X-Zero', 0)
+          next()
+        })
+
+        request(server)
+          .get('/')
+          .expect(200, cb)
+      })
+
       it('should display all values of array headers', function (done) {
         var cb = after(2, function (err, res, line) {
           if (err) return done(err)
@@ -1402,6 +1423,22 @@ describe('morgan()', function () {
         })
 
         request(createServer('method=:method url=:url', { stream: stream }))
+          .get('/')
+          .expect(200, cb)
+      })
+
+      it('should log a dash for an unknown token', function (done) {
+        var cb = after(2, function (err, res, line) {
+          if (err) return done(err)
+          assert.strictEqual(line, 'GET -')
+          done()
+        })
+
+        var stream = createLineStream(function (line) {
+          cb(null, null, line)
+        })
+
+        request(createServer(':method :nosuchtoken', { stream: stream }))
           .get('/')
           .expect(200, cb)
       })
