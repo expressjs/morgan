@@ -109,6 +109,56 @@ describe('morgan()', function () {
           .expect(200, cb)
       })
 
+      it('should treat inherited property names as literal format strings', function (done) {
+        var cb = after(2, function (err, res, line) {
+          if (err) return done(err)
+          assert.strictEqual(line, 'toString')
+          done()
+        })
+
+        var stream = createLineStream(function (line) {
+          cb(null, null, line)
+        })
+
+        request(createServer('toString', { stream: stream }))
+          .get('/')
+          .expect(200, cb)
+      })
+
+      it('should not skip logging for a __proto__ format string', function (done) {
+        var cb = after(2, function (err, res, line) {
+          if (err) return done(err)
+          assert.strictEqual(line, '__proto__')
+          done()
+        })
+
+        var stream = createLineStream(function (line) {
+          cb(null, null, line)
+        })
+
+        request(createServer('__proto__', { stream: stream }))
+          .get('/')
+          .expect(200, cb)
+      })
+
+      it('should still resolve a format registered under an inherited name', function (done) {
+        morgan.format('valueOf', ':method :url')
+
+        var cb = after(2, function (err, res, line) {
+          if (err) return done(err)
+          assert.strictEqual(line, 'GET /')
+          done()
+        })
+
+        var stream = createLineStream(function (line) {
+          cb(null, null, line)
+        })
+
+        request(createServer('valueOf', { stream: stream }))
+          .get('/')
+          .expect(200, cb)
+      })
+
       it('should reject format as bool', function () {
         assert.throws(createServer.bind(null, true), /argument format/)
       })

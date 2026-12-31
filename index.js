@@ -512,8 +512,12 @@ function format (name, fmt) {
  */
 
 function getFormatFunction (name) {
-  // lookup format
-  var fmt = morgan[name] || name || morgan.default
+  // lookup format; only own properties are registered formats, so a
+  // literal format string like 'toString' is not resolved through
+  // Function.prototype / Object.prototype
+  var fmt = (name != null && Object.prototype.hasOwnProperty.call(morgan, name)
+    ? morgan[name]
+    : name) || morgan.default
 
   // return compiled format
   return typeof fmt !== 'function'
