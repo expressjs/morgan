@@ -275,7 +275,7 @@ morgan.token('response-time', function getResponseTimeToken (req, res, digits) {
     (res._startAt[1] - req._startAt[1]) * 1e-6
 
   // return truncated value
-  return ms.toFixed(digits === undefined ? 3 : digits)
+  return ms.toFixed(normalizeDigits(digits))
 })
 
 /**
@@ -295,7 +295,7 @@ morgan.token('total-time', function getTotalTimeToken (req, res, digits) {
   var ms = (elapsed[0] * 1e3) + (elapsed[1] * 1e-6)
 
   // return truncated value
-  return ms.toFixed(digits === undefined ? 3 : digits)
+  return ms.toFixed(normalizeDigits(digits))
 })
 
 /**
@@ -552,7 +552,33 @@ function headersSent (res) {
 }
 
 /**
- * Pad number to two digits.
+ * Normalize the `digits` argument of the time tokens.
+   *
+   * `Number#toFixed` only accepts 0 to 100 digits and throws a
+   * `RangeError` outside that range, which would crash logging on
+   * every request for a format like `:response-time[101]`. Clamp
+   * out-of-range values instead, and fall back to the default of
+   * 3 digits when the argument is missing or not a number.
+   *
+   * @private
+   * @param {*} digits
+   * @return {number}
+   */
+
+  function normalizeDigits (digits) {
+    var num = Number(digits)
+
+    if (!isFinite(num)) {
+      return 3
+    }
+
+    num = Math.floor(num)
+
+    return num < 0 ? 0 : num > 100 ? 100 : num
+  }
+
+  /**
+   * Pad number to two digits.
  *
  * @private
  * @param {number} num
