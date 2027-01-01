@@ -888,7 +888,23 @@ describe('morgan()', function () {
           .expect(200, cb)
       })
 
-      it('should not include response write time', function (done) {
+      it('should clamp digits above 100 instead of throwing', function (done) {
+          var cb = after(2, function (err, res, line) {
+            if (err) return done(err)
+            assert.ok(/^[0-9]+\.[0-9]{100}$/.test(line))
+            done()
+          })
+
+          var stream = createLineStream(function (line) {
+            cb(null, null, line)
+          })
+
+          request(createServer(':response-time[101]', { stream: stream }))
+            .get('/')
+            .expect(200, cb)
+        })
+
+        it('should not include response write time', function (done) {
         var cb = after(2, function (err, res, line) {
           if (err) return done(err)
           var end = Date.now()
@@ -1115,7 +1131,23 @@ describe('morgan()', function () {
           .expect(200, cb)
       })
 
-      it('should include response write time', function (done) {
+      it('should clamp negative digits instead of throwing', function (done) {
+          var cb = after(2, function (err, res, line) {
+            if (err) return done(err)
+            assert.ok(/^[0-9]+$/.test(line))
+            done()
+          })
+
+          var stream = createLineStream(function (line) {
+            cb(null, null, line)
+          })
+
+          request(createServer(':total-time[-1]', { stream: stream }))
+            .get('/')
+            .expect(200, cb)
+        })
+
+        it('should include response write time', function (done) {
         var cb = after(2, function (err, res, line) {
           if (err) return done(err)
           var end = Date.now()
